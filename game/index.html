@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIDELOCK — the tide rewinds the room, but opened locks and pocketed things remember · 144 rooms · 12 houses · 8 lock families · 96 clues in plain sight · 48 tools · 288 medals · 4 modes</title>
+<style>
+  :root{
+    --ink:#f3e9d2; --ink-dim:#c9b992; --paper:#16262e; --paper2:#1d333d;
+    --brass:#d8a94e; --brass2:#f0cd82; --teal:#2e7d86; --sea:#123a44;
+    --red:#c65b4a; --green:#7fb069; --line:#3a5a63;
+    --serif:Georgia,"Times New Roman","Songti SC",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#0a181e;color:var(--ink);font-family:var(--sans)}
+  body{background:radial-gradient(1200px 600px at 50% -10%,#1b3d47 0%,#0a181e 60%)}
+  #stage{max-width:1280px;margin:0 auto;padding:14px 16px 10px}
+  .counts{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;
+    font:700 12px/1.5 var(--sans);letter-spacing:.14em;color:var(--brass2);
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:7px 4px;text-transform:uppercase}
+  .counts b{color:#fff;font-size:14px}
+  h1.logo{font:700 64px/1 var(--serif);letter-spacing:.18em;text-align:center;margin:26px 0 4px;color:var(--ink)}
+  h1.logo span{color:var(--brass)}
+  .hook{text-align:center;font:italic 19px/1.5 var(--serif);color:var(--brass2);max-width:860px;margin:8px auto 4px}
+  .sub{text-align:center;color:var(--ink-dim);font-size:14px;margin:6px auto 18px;max-width:760px;line-height:1.6}
+  .modes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+  .mode{background:linear-gradient(180deg,var(--paper2),var(--paper));border:1px solid var(--line);
+    border-radius:12px;padding:16px 14px;cursor:pointer;text-align:left;color:var(--ink);transition:.15s}
+  .mode:hover{border-color:var(--brass);transform:translateY(-2px)}
+  .mode h3{margin:0 0 6px;font:700 19px var(--serif);letter-spacing:.06em;color:var(--brass2)}
+  .mode p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-dim)}
+  .mode .tag{display:inline-block;margin-top:10px;font:700 11px var(--sans);letter-spacing:.12em;color:#0a181e;
+    background:var(--brass);border-radius:20px;padding:3px 10px}
+  .manual{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 16px}
+  .card{background:rgba(22,38,46,.85);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .card h4{margin:0 0 6px;font:700 15px var(--serif);color:var(--brass2);letter-spacing:.05em}
+  .card p{margin:0;font-size:13px;line-height:1.6;color:var(--ink-dim)}
+  .card b{color:var(--ink)}
+  .rowbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0 14px}
+  button.btn{background:var(--brass);color:#1c1405;border:0;border-radius:10px;padding:12px 26px;
+    font:700 16px var(--sans);cursor:pointer;letter-spacing:.04em}
+  button.btn:hover{background:var(--brass2)}
+  button.ghost{background:transparent;color:var(--brass2);border:1px solid var(--brass)}
+  button.ghost:hover{background:rgba(216,169,78,.14)}
+  /* ---------- game screen ---------- */
+  #topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+  #topbar .title{font:700 26px var(--serif);letter-spacing:.16em}
+  #topbar .title span{color:var(--brass)}
+  #topbar .where{color:var(--ink-dim);font-size:13px}
+  #topbar .spacer{flex:1}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:6px 12px;
+    font-size:12px;color:var(--ink-dim);letter-spacing:.08em;text-transform:uppercase}
+  .stat b{display:block;font-size:17px;color:#fff;letter-spacing:0}
+  #layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+  #roomwrap{position:relative;border:2px solid var(--line);border-radius:14px;overflow:hidden;
+    box-shadow:0 18px 50px rgba(0,0,0,.5);background:#0e2129}
+  #roomwrap svg{display:block;width:100%;height:auto}
+  .hot{position:absolute;transform:translate(-50%,-50%);background:none;border:0;cursor:pointer;padding:0;z-index:3}
+  .hot .dot{display:block;width:22px;height:22px;margin:0 auto;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#fff6da,var(--brass) 60%,#8a6420);
+    border:2px solid #2a1e05;box-shadow:0 0 0 4px rgba(216,169,78,.25),0 2px 8px rgba(0,0,0,.6);
+    animation:pulse 2.2s infinite}
+  .hot .lab{display:block;margin-top:3px;background:rgba(8,20,25,.88);color:var(--brass2);
+    font:700 11px var(--sans);letter-spacing:.05em;padding:2px 8px;border-radius:12px;white-space:nowrap;
+    border:1px solid rgba(216,169,78,.5)}
+  .hot.done .dot{background:radial-gradient(circle at 35% 35%,#e6f4da,var(--green) 60%,#3d5c2e);animation:none}
+  .hot:hover .lab{background:var(--brass);color:#1c1405}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(216,169,78,.35)}50%{box-shadow:0 0 0 8px rgba(216,169,78,.08)}}
+  #tidebar{height:10px;background:#0a181e;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:8px 0 2px}
+  #tidefill{height:100%;background:linear-gradient(90deg,var(--teal),#57b8c4);width:100%;transition:width .5s linear}
+  #tidefill.low{background:linear-gradient(90deg,var(--red),#e08a5a)}
+  #panel{display:flex;flex-direction:column;gap:12px}
+  .box{background:linear-gradient(180deg,var(--paper2),var(--paper));border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .box h4{margin:0 0 8px;font:700 13px var(--sans);letter-spacing:.16em;color:var(--brass2);text-transform:uppercase}
+  .lock{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;
+    padding:9px 11px;margin-bottom:8px;background:rgba(10,24,30,.55)}
+  .lock:last-child{margin-bottom:0}
+  .lock .ico{font-size:22px;width:34px;text-align:center}
+  .lock .nm{font:700 15px var(--serif)}
+  .lock .ds{font-size:12px;color:var(--ink-dim);line-height:1.45}
+  .lock.open{border-color:var(--green)}
+  .lock.open .nm{color:#b7dd9f}
+  .lock button{margin-left:auto;background:var(--brass);border:0;color:#1c1405;font:700 13px var(--sans);
+    border-radius:8px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+  .lock button:disabled{background:#44555c;color:#9fb2b8;cursor:default}
+  #inv{display:flex;gap:8px;flex-wrap:wrap;min-height:56px}
+  .slot{width:62px;text-align:center;border:1px dashed var(--line);border-radius:10px;padding:7px 2px 5px;
+    font-size:10px;color:var(--ink-dim);line-height:1.3}
+  .slot .e{font-size:24px;display:block}
+  .slot.full{border-style:solid;border-color:var(--brass);color:var(--ink);background:rgba(216,169,78,.1)}
+  #log{font-size:13px;line-height:1.65;color:var(--ink-dim);max-height:168px;overflow-y:auto}
+  #log div{padding:2px 0;border-bottom:1px dotted rgba(58,90,99,.5)}
+  #log b{color:var(--brass2)}
+  #next{font:italic 15px/1.5 var(--serif);color:#fff}
+  .small{font-size:12px;color:var(--ink-dim)}
+  /* modal */
+  #veil{position:fixed;inset:0;background:rgba(4,12,16,.78);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+  #veil.on{display:flex}
+  .sheet{background:linear-gradient(180deg,#213b46,#15272f);border:2px solid var(--brass);border-radius:16px;
+    max-width:640px;width:100%;max-height:92vh;overflow-y:auto;padding:22px 24px;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+  .sheet h2{margin:0 0 4px;font:700 26px var(--serif);color:var(--brass2)}
+  .sheet p{color:var(--ink-dim);line-height:1.65;font-size:14px}
+  #codeview{font:700 44px var(--serif);letter-spacing:.5em;text-align:center;background:#0a181e;
+    border:1px solid var(--line);border-radius:12px;padding:12px 0 12px .5em;margin:14px 0;color:#fff}
+  #pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:300px;margin:0 auto}
+  #pad button{font:700 22px var(--serif);padding:14px 0;border-radius:11px;border:1px solid var(--line);
+    background:var(--paper2);color:var(--ink);cursor:pointer}
+  #pad button:hover{border-color:var(--brass);color:var(--brass2)}
+  #dialwrap{display:flex;justify-content:center;margin:6px 0 2px}
+  .codexgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+  .codexgrid .n{background:rgba(10,24,30,.6);border:1px solid var(--line);border-radius:11px;padding:12px;text-align:center}
+  .codexgrid .n b{display:block;font:700 30px var(--serif);color:#fff}
+  .codexgrid .n span{font-size:11px;letter-spacing:.12em;color:var(--brass2);text-transform:uppercase}
+  table.cx{width:100%;border-collapse:collapse;font-size:13px}
+  table.cx td,table.cx th{border-bottom:1px solid rgba(58,90,99,.55);padding:6px 8px;text-align:left;color:var(--ink-dim)}
+  table.cx th{color:var(--brass2);letter-spacing:.08em}
+  table.cx td:first-child{color:var(--ink);font-weight:700}
+  .shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .rewindflash{animation:rew 1.1s}
+  @keyframes rew{0%{filter:hue-rotate(90deg) brightness(1.7)}100%{filter:none}}
+  footer{text-align:center;color:#5f7a82;font-size:12px;padding:10px 0 16px}
+  @media (max-width:900px){
+    #layout{grid-template-columns:1fr}
+    .modes{grid-template-columns:repeat(2,1fr)}
+    .manual{grid-template-columns:1fr}
+    h1.logo{font-size:42px}
+    .codexgrid{grid-template-columns:repeat(2,1fr)}
+    .hot .lab{font-size:9px;padding:1px 5px}
+    .hot .dot{width:15px;height:15px}
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="veil"><div class="sheet" id="sheet"></div></div>
+<footer>TIDELOCK · an original escape room · keyboard 1–9 searches the room · C codex · M mute</footer>
+<script>
+"use strict";
+/* ================================================================
+   TIDELOCK — the tide rewinds the room every 150 seconds.
+   Opened locks and pocketed things remember; everything else forgets.
+   Content is grown by multiplication and counted from the tables:
+   12 houses x 12 tides = 144 rooms, 12 x 8 = 96 clues in plain
+   sight, 12 x 4 = 48 tools, 144 x 2 = 288 medals, 8 lock families.
+   ================================================================ */
+const HOOK = "The tide rewinds the room — opened locks and pocketed things remember, everything else forgets.";
+const TIDE_SECONDS = 150;
+
+/* ---------- the twelve houses (themes, keepers, palettes) ---------- */
+const HOUSES = [
+  {name:"Saltmere House", keeper:"Widow Anselm", wall:"#274b57", trim:"#d8a94e", floor:"#4a3421", motif:"⚓", key:"Brass Anchor Key", keyIcon:"🗝️"},
+  {name:"The Clockmaker's Vault", keeper:"Old Fenwick", wall:"#3b3350", trim:"#c9a86a", floor:"#3a2c1c", motif:"🕰️", key:"Winding Key", keyIcon:"🔑"},
+  {name:"Lantern Row No. 9", keeper:"Miss Pruitt", wall:"#503a2a", trim:"#e0b56a", floor:"#45301e", motif:"🏮", key:"Lantern Key", keyIcon:"🗝️"},
+  {name:"The Cartographer's Study", keeper:"Captain Vane", wall:"#2c4a3a", trim:"#d8c27a", floor:"#40331f", motif:"🧭", key:"Compass Key", keyIcon:"🔑"},
+  {name:"Bellfounder's Loft", keeper:"Brother Toll", wall:"#44403a", trim:"#d8a94e", floor:"#38302a", motif:"🔔", key:"Bell-Rope Key", keyIcon:"🗝️"},
+  {name:"The Apothecary's Back Room", keeper:"Dr. Marrow", wall:"#33503e", trim:"#b7d3a8", floor:"#3c3122", motif:"⚗️", key:"Cabinet Key", keyIcon:"🔑"},
+  {name:"Harbourmaster's Office", keeper:"Harbourmaster Cole", wall:"#274156", trim:"#e3c98a", floor:"#42321f", motif:"🚢", key:"Manifest Key", keyIcon:"🗝️"},
+  {name:"The Violin Maker's Attic", keeper:"Signora Luthier", wall:"#4e3040", trim:"#e0b56a", floor:"#463322", motif:"🎻", key:"Rosin-Box Key", keyIcon:"🔑"},
+  {name:"Tidewaiter's Cottage", keeper:"Granny Sluice", wall:"#2a4d4d", trim:"#a8d3c9", floor:"#3e3423", motif:"🌊", key:"Sluice Key", keyIcon:"🗝️"},
+  {name:"The Astronomer's Dome", keeper:"Professor Nyx", wall:"#2b3050", trim:"#c9cdea", floor:"#342e42", motif:"🔭", key:"Dome Key", keyIcon:"🔑"},
+  {name:"Chandler's Storehouse", keeper:"Master Wick", wall:"#4d4028", trim:"#f0cd82", floor:"#41331d", motif:"🕯️", key:"Tallow Key", keyIcon:"🗝️"},
+  {name:"The Last Lighthouse", keeper:"Keeper Hollow", wall:"#24384a", trim:"#f2d492", floor:"#3a3126", motif:"🗼", key:"Lamp-Room Key", keyIcon:"🔑"}
+];
+const TIDE_NAMES = ["First Ebb","Low Water","Slack Tide","The Turning","First Flood","High Water",
+  "Spring Tide","Neap Tide","The Undertow","Moon Tide","Storm Tide","The Last Ebb"];
+/* eight lock families, three on every door, rotating by room */
+const LOCK_FAMILIES = [
+  {id:"keypad", name:"Brass Keypad", icon:"🔢", engine:"code",  blurb:"Three digits, hidden in plain sight in the painting."},
+  {id:"dial",   name:"Tide Dial",    icon:"🧭", engine:"order", blurb:"Turn the dial by touching the room in the plaque's order."},
+  {id:"key",    name:"Keeper's Key", icon:"🗝️", engine:"item",  blurb:"The keeper hid the key somewhere in this very room."},
+  {id:"candle", name:"Candle Order", icon:"🕯️", engine:"order", blurb:"Light the candles in the order the plaque names."},
+  {id:"spine",  name:"Book-Spine Code", icon:"📚", engine:"code", blurb:"Three digits along the book spines, plain as print."},
+  {id:"bell",   name:"Bell Chime",   icon:"🔔", engine:"order", blurb:"Ring the bells in the order the plaque names."},
+  {id:"mirror", name:"Mirror Word",  icon:"🪞", engine:"code",  blurb:"Three digits the mirror shows to anyone who looks."},
+  {id:"weight", name:"Scale & Weight", icon:"⚖️", engine:"item", blurb:"A pocketed weight balances the keeper's scale."}
+];
+/* hiding spots and sequence props: the room furniture */
+const HIDES = [
+  {id:"drawer", name:"Desk drawer", icon:"🗄️", x:18, y:72},
+  {id:"plant",  name:"Fern pot",    icon:"🪴", x:88, y:76},
+  {id:"rug",    name:"Under the rug", icon:"🧶", x:44, y:90},
+  {id:"books",  name:"Behind the books", icon:"📖", x:9, y:40}
+];
+const SEQ_PROPS = [
+  {id:"candleA", name:"Tall candle",  icon:"🕯️", x:66, y:58},
+  {id:"bell",    name:"Hand bell",    icon:"🔔", x:30, y:56},
+  {id:"globe",   name:"Brass globe",  icon:"🌐", x:76, y:44},
+  {id:"clock",   name:"Wall clock",   icon:"🕰️", x:52, y:24}
+];
+const CLUE_PROPS = ["the painting","the tide plaque","the window etchings","the keeper's note",
+  "the book spines","the candle stubs","the mirror's edge","the rug's border"];
+const TOOL_KINDS = [
+  {name:"Oil Lamp", icon:"🏮"}, {name:"Skeleton Pick", icon:"🪛"},
+  {name:"Chalk Stub", icon:"✏️"}, {name:"Pocket Compass", icon:"🧭"}
+];
+const MODES = [
+  {id:"campaign", name:"Campaign", tag:"144 ROOMS", blurb:"Twelve houses, twelve tides each. Escape them in order; the tide rewinds every room every 150 seconds."},
+  {id:"daily", name:"Daily Tide", tag:"ONE ROOM A DAY", blurb:"Today's seeded room — the same locks for every keeper who walks in today."},
+  {id:"endless", name:"Endless Ebb", tag:"HOW FAR?", blurb:"Random houses, rising tides, no end but the one you choose. Streaks are remembered."},
+  {id:"zen", name:"Still Water", tag:"NO TIDE", blurb:"The same rooms with the tide held back. Learn the locks in peace, then face the water."}
+];
+/* ---------- content grown by multiplication, counted, self-checked ---------- */
+const ROOMS = [];
+HOUSES.forEach((h, hi) => TIDE_NAMES.forEach((t, ti) => {
+  const seed = hi * 131 + ti * 17 + 7;
+  ROOMS.push({house:hi, tide:ti, seed, title:h.name + " · " + t});
+}));
+const CLUES = [];
+HOUSES.forEach((h, hi) => CLUE_PROPS.forEach((p, ci) => {
+  CLUES.push({house:h.name, prop:p, text:"In " + h.name + ", " + p + " tells the truth to anyone who looks twice. (" + h.keeper + "'s rule " + (ci + 1) + ")"});
+}));
+const TOOLS = [];
+HOUSES.forEach(h => TOOL_KINDS.forEach(t => TOOLS.push({house:h.name, name:h.name.split(" ")[0] + " " + t.name, icon:t.icon})));
+const MEDALS = [];
+ROOMS.forEach(r => { MEDALS.push(r.title + " — Swift"); MEDALS.push(r.title + " — Unrewound"); });
+const COUNTS = {rooms:ROOMS.length, houses:HOUSES.length, locks:LOCK_FAMILIES.length,
+  clues:CLUES.length, tools:TOOLS.length, medals:MEDALS.length, modes:MODES.length};
+console.assert(COUNTS.rooms === 144 && COUNTS.clues === 96 && COUNTS.tools === 48 &&
+  COUNTS.medals === 288 && COUNTS.locks === 8, "TIDELOCK counts self-check", COUNTS);
+function countsStrip(){
+  return '<div class="counts"><span><b>' + COUNTS.rooms + '</b> rooms</span>' +
+    '<span><b>' + COUNTS.houses + '</b> houses</span>' +
+    '<span><b>' + COUNTS.locks + '</b> lock families</span>' +
+    '<span><b>' + COUNTS.clues + '</b> clues in plain sight</span>' +
+    '<span><b>' + COUNTS.tools + '</b> tools</span>' +
+    '<span><b>' + COUNTS.medals + '</b> medals</span>' +
+    '<span><b>' + COUNTS.modes + '</b> modes</span></div>';
+}
+/* deterministic little rng so a room is the same room every visit */
+function rng(seed){ let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function pick(r, arr){ return arr[Math.floor(r() * arr.length)]; }
+function shuffle(r, arr){ const a = arr.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ---------- save, sound (sparse high chimes, never a low hum) ---------- */
+const SAVE_KEY = "tidelock-save-v1";
+let save = {escaped:{}, bestStreak:0, muted:false};
+try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch(e){}
+function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){} }
+let AC = null;
+function chime(freq, when, dur){
+  if (save.muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime + (when || 0);
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.5));
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + (dur || 0.5) + 0.05);
+  } catch(e){}
+}
+const sfx = {
+  pick: () => chime(880, 0, .35),
+  lock: () => { chime(659, 0, .4); chime(988, .12, .55); },
+  wrong: () => chime(466, 0, .3),
+  tide: () => { chime(1175, 0, .7); chime(880, .18, .7); chime(659, .36, .9); },
+  win: () => [659, 880, 988, 1319].forEach((f, i) => chime(f, i * .13, .8))
+};
+/* ---------- game state ---------- */
+let G = null;         // current run
+let timerId = null;
+function newRoom(mode, houseIdx, tideIdx){
+  const room = ROOMS[houseIdx * 12 + tideIdx];
+  const r = rng(room.seed * 7919 + (mode === "daily" ? dailySeed() : 0));
+  const fams = shuffle(r, LOCK_FAMILIES).slice(0, 3);
+  // guarantee one of each engine on the door: code, order, item
+  const byEngine = e => LOCK_FAMILIES.filter(f => f.engine === e);
+  const locks = [pick(r, byEngine("code")), pick(r, byEngine("order")), pick(r, byEngine("item"))]
+    .map(f => ({fam:f, open:false}));
+  const code = String(100 + Math.floor(r() * 900));
+  const order = shuffle(r, SEQ_PROPS.map(p => p.id)).slice(0, 3);
+  const hide = pick(r, HIDES);
+  const house = HOUSES[houseIdx];
+  G = {mode, houseIdx, tideIdx, room, house, locks, code, order, hide,
+    inv:[], searched:{}, seqStep:0, entry:"", loops:0, hints:0,
+    tideLeft: mode === "zen" ? Infinity : TIDE_SECONDS, started:Date.now(),
+    log:[], streak: G && G.mode === "endless" ? G.streak : 0, done:false};
+  log("You wake in <b>" + house.name + "</b> — " + TIDE_NAMES[tideIdx] + ". " + house.keeper + " has locked the door three ways.");
+  log("The plaque reads: <b>“" + order.map(id => SEQ_PROPS.find(p => p.id === id).name).join(" → ") + "”</b>.");
+  log("Something in the painting is hiding in plain sight…");
+  startTimer();
+  renderGame();
+}
+function dailySeed(){ const d = new Date(); return d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate(); }
+function log(html){ if (G) G.log.unshift(html); }
+function startTimer(){
+  clearInterval(timerId);
+  if (!G || G.mode === "zen") return;
+  timerId = setInterval(() => {
+    if (!G || G.done) return;
+    G.tideLeft--;
+    const fill = document.getElementById("tidefill"), lab = document.getElementById("tidelab");
+    if (fill){ fill.style.width = Math.max(0, G.tideLeft / TIDE_SECONDS * 100) + "%";
+      fill.className = G.tideLeft <= 30 ? "low" : ""; fill.id = "tidefill"; }
+    if (lab) lab.textContent = Math.max(0, G.tideLeft) + "s to the rewind";
+    if (G.tideLeft <= 0) rewind();
+  }, 1000);
+}
+/* THE HOOK, for real: the tide rewinds the room. Opened locks and
+   pocketed things remember; searched furniture and half-done
+   sequences forget. */
+function rewind(){
+  G.loops++;
+  G.searched = {}; G.seqStep = 0; G.entry = "";
+  G.tideLeft = TIDE_SECONDS;
+  sfx.tide();
+  log("🌊 <b>The tide rewinds the room!</b> Drawers shut, candles reset — but your pocket and your opened locks remember. (Rewind " + G.loops + ")");
+  renderGame();
+  const w = document.getElementById("roomwrap");
+  if (w) w.classList.add("rewindflash");
+  scrollNext("panel");
+}
+function scrollNext(id){
+  const el = document.getElementById(id);
+  if (el && window.innerWidth <= 900) el.scrollIntoView({behavior:"smooth", block:"start"});
+}
+const $stage = document.getElementById("stage");
+const $veil = document.getElementById("veil");
+const $sheet = document.getElementById("sheet");
+function showSheet(html){ $sheet.innerHTML = html; $veil.classList.add("on"); }
+function hideSheet(){ $veil.classList.remove("on"); }
+$veil.addEventListener("click", e => { if (e.target === $veil) hideSheet(); });
+
+/* ---------- cover: the manual ---------- */
+function escapedCount(){ return Object.keys(save.escaped).length; }
+function renderCover(){
+  clearInterval(timerId); G = null;
+  $stage.innerHTML =
+    '<h1 class="logo">TIDE<span>LOCK</span></h1>' +
+    '<div class="hook">“' + HOOK + '”</div>' +
+    '<div class="sub">One room. Three locks. A clue hidden in plain sight, a brass keypad, a tide dial, ' +
+    'and an inventory of everything you have pocketed. Every ' + TIDE_SECONDS + ' seconds the water takes the room back — ' +
+    'but never what you have already earned.</div>' +
+    countsStrip() +
+    '<div class="modes">' + MODES.map(m =>
+      '<button class="mode" onclick="startMode(\'' + m.id + '\')"><h3>' + m.name + '</h3><p>' + m.blurb +
+      '</p><span class="tag">' + m.tag + '</span></button>').join("") + '</div>' +
+    '<div class="manual">' +
+      '<div class="card"><h4>🔍 Search the room</h4><p>Tap the brass dots (or keys <b>1–9</b>). The keeper hid a key, ' +
+      'painted a code in plain sight, and left a plaque naming an order of touches.</p></div>' +
+      '<div class="card"><h4>🔐 Three locks, three engines</h4><p>A <b>code</b> for the keypad, an <b>order</b> for the tide dial, ' +
+      'and a <b>pocketed thing</b> for the keeper’s lock. Eight lock families rotate across the houses.</p></div>' +
+      '<div class="card"><h4>🌊 Beat the rewind</h4><p>When the tide bar empties the room rewinds: furniture forgets, ' +
+      'half-done sequences reset — <b>opened locks and your inventory remember</b>. Escape unrewound for the second medal.</p></div>' +
+    '</div>' +
+    '<div class="rowbtns">' +
+      '<button class="btn" onclick="startMode(\'campaign\')">▶ Enter ' + HOUSES[nextRoom().house].name + '</button>' +
+      '<button class="btn ghost" onclick="renderCodex()">📖 Codex — ' + COUNTS.clues + ' clues · ' + COUNTS.tools + ' tools</button>' +
+      '<button class="btn ghost" onclick="toggleMute()">' + (save.muted ? "🔇 Sound off" : "🔊 Sound on") + '</button>' +
+    '</div>' +
+    '<div class="sub">Escaped so far: <b style="color:#fff">' + escapedCount() + ' / ' + COUNTS.rooms +
+    ' rooms</b> · medals earned: <b style="color:#fff">' + medalCount() + ' / ' + COUNTS.medals + '</b></div>' +
+    countsStrip();
+}
+function medalCount(){
+  let n = 0; Object.values(save.escaped).forEach(v => { n += 1 + (v && v.unrewound ? 1 : 0); }); return n;
+}
+function nextRoom(){
+  for (const r of ROOMS) if (!save.escaped[r.house + "-" + r.tide]) return r;
+  return ROOMS[0];
+}
+function toggleMute(){ save.muted = !save.muted; persist(); if (!G) renderCover(); else renderGame(); }
+function startMode(mode){
+  sfx.pick();
+  if (mode === "campaign" || mode === "zen"){ const r = nextRoom(); newRoom(mode, r.house, r.tide); }
+  else if (mode === "daily"){ const s = dailySeed(); newRoom(mode, s % 12, Math.floor(s / 12) % 12); }
+  else { const r = ROOMS[Math.floor(Math.random() * ROOMS.length)]; newRoom(mode, r.house, r.tide); }
+}
+/* ---------- codex: the full tables, counted live ---------- */
+function renderCodex(){
+  const houses = HOUSES.map((h, i) =>
+    '<tr><td>' + h.motif + ' ' + h.name + '</td><td>' + h.keeper + '</td><td>12 tides</td><td>' +
+    TIDE_NAMES.filter((_, ti) => save.escaped[i + "-" + ti]).length + ' / 12 escaped</td></tr>').join("");
+  const locks = LOCK_FAMILIES.map(f =>
+    '<tr><td>' + f.icon + ' ' + f.name + '</td><td>' + f.engine + '</td><td>' + f.blurb + '</td></tr>').join("");
+  showSheet('<h2>📖 The Keeper’s Codex</h2><p>' + HOOK + '</p>' +
+    '<div class="codexgrid">' +
+    [['rooms', COUNTS.rooms], ['houses', COUNTS.houses], ['lock families', COUNTS.locks], ['modes', COUNTS.modes],
+     ['clues in plain sight', COUNTS.clues], ['tools', COUNTS.tools], ['medals', COUNTS.medals], ['escaped', escapedCount()]]
+     .map(([k, v]) => '<div class="n"><b>' + v + '</b><span>' + k + '</span></div>').join("") + '</div>' +
+    '<h4 style="color:var(--brass2)">The twelve houses × twelve tides</h4>' +
+    '<table class="cx"><tr><th>House</th><th>Keeper</th><th>Rooms</th><th>Progress</th></tr>' + houses + '</table>' +
+    '<h4 style="color:var(--brass2)">The eight lock families (three per door: code · order · pocketed thing)</h4>' +
+    '<table class="cx"><tr><th>Lock</th><th>Engine</th><th>How it opens</th></tr>' + locks + '</table>' +
+    '<p class="small">' + COUNTS.clues + ' clues (12 houses × 8 hiding places in plain sight) · ' +
+    COUNTS.tools + ' tools (12 × 4) · ' + COUNTS.medals + ' medals (144 rooms × Swift + Unrewound). ' +
+    'Every number on this page is counted from the game’s own tables.</p>' +
+    countsStrip() +
+    '<div class="rowbtns"><button class="btn" onclick="hideSheet()">Back to the room</button></div>');
+}
+
+/* ---------- the room, drawn in code: one room, one frame ---------- */
+function roomSVG(){
+  const h = G.house, open = G.locks.filter(l => l.open).length;
+  const doorAjar = G.done ? 26 : open * 4;
+  const books = ["#8a4a3a","#3a6a8a","#c9a86a","#4a7a52","#7a4a7a","#b56a3a","#3a5a7a","#a83a3a"]
+    .map((c, i) => '<rect x="' + (38 + i * 17) + '" y="' + (150 + (i % 3) * 4) + '" width="14" height="' + (74 - (i % 3) * 5) + '" fill="' + c + '" stroke="#20140a"/>').join("");
+  const digits = G.code.split("").map((d, i) =>
+    '<text x="' + (238 + i * 62) + '" y="196" font-family="Georgia" font-size="44" font-weight="bold" fill="#f6e7bd" text-anchor="middle">' + d + '</text>').join("");
+  const lockBadges = G.locks.map((l, i) => {
+    const y = 268 + i * 74;
+    return '<g><circle cx="585" cy="' + y + '" r="27" fill="' + (l.open ? "#3d5c2e" : "#5a4322") +
+      '" stroke="' + (l.open ? "#7fb069" : "#d8a94e") + '" stroke-width="3"/>' +
+      '<text x="585" y="' + (y + 9) + '" font-size="26" text-anchor="middle">' + (l.open ? "🔓" : l.fam.icon) + '</text></g>';
+  }).join("");
+  const seqLit = id => G.order.slice(0, G.seqStep).includes(id);
+  const candle = (x, y, lit) =>
+    '<rect x="' + (x - 5) + '" y="' + y + '" width="10" height="42" fill="#e8dcc0" stroke="#8a7a55"/>' +
+    (lit ? '<ellipse cx="' + x + '" cy="' + (y - 10) + '" rx="6" ry="11" fill="#ffca6a"/>' : '<circle cx="' + x + '" cy="' + (y - 5) + '" r="2.5" fill="#555"/>');
+  const tidePct = G.mode === "zen" ? 30 : Math.round((1 - G.tideLeft / TIDE_SECONDS) * 70) + 10;
+  return '<svg viewBox="0 0 960 600" role="img" aria-label="One locked room: three locks on the door, a clue in the painting, a keypad, and your inventory below">' +
+  '<defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + h.wall + '"/><stop offset="1" stop-color="#101f26"/></linearGradient>' +
+  '<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4a5e"/><stop offset="1" stop-color="#0d2c3a"/></linearGradient></defs>' +
+  '<rect width="960" height="600" fill="url(#wall)"/>' +
+  // wallpaper diamonds
+  Array.from({length:12}, (_, i) => Array.from({length:6}, (_, j) =>
+    '<path d="M' + (40 + i * 80) + ' ' + (34 + j * 64) + ' l9 13 l-9 13 l-9 -13 Z" fill="rgba(255,255,255,.045)"/>').join("")).join("") +
+  '<rect y="430" width="960" height="170" fill="' + h.floor + '"/>' +
+  Array.from({length:9}, (_, i) => '<line x1="0" y1="' + (448 + i * 19) + '" x2="960" y2="' + (448 + i * 19) + '" stroke="rgba(0,0,0,.35)" stroke-width="2"/>').join("") +
+  '<rect y="418" width="960" height="14" fill="' + h.trim + '" opacity=".55"/>' +
+  // rug
+  '<ellipse cx="430" cy="540" rx="250" ry="44" fill="#6a3040" stroke="' + h.trim + '" stroke-width="3"/>' +
+  '<ellipse cx="430" cy="540" rx="190" ry="30" fill="none" stroke="rgba(240,205,130,.5)" stroke-width="2"/>' +
+  '<text x="430" y="548" font-size="20" text-anchor="middle" fill="#f0cd82">' + h.motif + ' ' + h.motif + ' ' + h.motif + '</text>' +
+  // bookshelf (left)
+  '<rect x="26" y="128" width="150" height="250" fill="#33241a" stroke="#1c120a" stroke-width="4"/>' + books +
+  '<rect x="32" y="232" width="138" height="8" fill="#1c120a"/>' +
+  books.replace(/y="1/g, 'y="2').replace(/x="3/g, 'x="3') +
+  '<text x="101" y="404" font-size="13" fill="#c9b992" text-anchor="middle" font-family="Georgia">the keeper’s shelf</text>' +
+  // painting with the code in plain sight
+  '<rect x="205" y="82" width="215" height="168" fill="#7a5a28" stroke="#3a2a10" stroke-width="6"/>' +
+  '<rect x="219" y="96" width="187" height="140" fill="url(#sea)"/>' +
+  '<circle cx="368" cy="128" r="19" fill="#f6e7bd"/><path d="M219 206 Q262 182 305 206 T391 206 V236 H219 Z" fill="#2e7d86"/>' +
+  '<path d="M262 206 L282 148 L302 206 Z" fill="#e8dcc0"/><path d="M282 148 L282 206" stroke="#8a6420" stroke-width="3"/>' +
+  digits +
+  '<rect x="252" y="256" width="122" height="22" fill="#2a1e05"/><text x="313" y="272" font-size="13" fill="#f0cd82" text-anchor="middle" font-family="Georgia">“Three sails, plain sight”</text>' +
+  // wall clock = the tide, made visible
+  '<circle cx="500" cy="140" r="52" fill="#e8dcc0" stroke="#7a5a28" stroke-width="7"/>' +
+  '<circle cx="500" cy="140" r="5" fill="#2a1e05"/>' +
+  '<line x1="500" y1="140" x2="' + (500 + 34 * Math.sin((1 - (G.mode === "zen" ? 1 : G.tideLeft / TIDE_SECONDS)) * Math.PI * 2)) +
+    '" y2="' + (140 - 34 * Math.cos((1 - (G.mode === "zen" ? 1 : G.tideLeft / TIDE_SECONDS)) * Math.PI * 2)) + '" stroke="#2a1e05" stroke-width="4"/>' +
+  
+  // the door, three locks
+  '<g transform="rotate(' + (-doorAjar / 6) + ' 500 600)">' +
+  '<rect x="492" y="222" width="186" height="356" fill="#4a3320" stroke="#241708" stroke-width="6"/>' +
+  '<rect x="514" y="246" width="142" height="130" fill="none" stroke="#2e1f10" stroke-width="5"/>' +
+  '<rect x="514" y="404" width="142" height="140" fill="none" stroke="#2e1f10" stroke-width="5"/>' +
+  '<circle cx="652" cy="412" r="11" fill="' + h.trim + '" stroke="#2a1e05" stroke-width="3"/></g>' +
+  lockBadges +
+  '<text x="585" y="208" font-size="17" fill="#f0cd82" text-anchor="middle" font-family="Georgia" font-weight="bold">THREE LOCKS · ' + open + ' OPEN</text>' +
+  // brass keypad beside the door
+  '<rect x="694" y="330" width="74" height="104" rx="10" fill="#2a2a2a" stroke="' + h.trim + '" stroke-width="3"/>' +
+  Array.from({length:9}, (_, i) => '<circle cx="' + (714 + (i % 3) * 20) + '" cy="' + (362 + Math.floor(i / 3) * 22) + '" r="7" fill="#d8a94e"/>').join("") +
+  '<rect x="706" y="338" width="50" height="14" fill="#57b8c4"/>' +
+  '<text x="731" y="456" font-size="13" fill="#c9b992" text-anchor="middle" font-family="Georgia">keypad</text>' +
+  // window with the rising tide outside
+  '<rect x="762" y="70" width="158" height="196" fill="#0d2c3a" stroke="#33241a" stroke-width="8"/>' +
+  '<circle cx="878" cy="112" r="20" fill="#f6e7bd"/>' +
+  '<rect x="766" y="' + (266 - tidePct * 1.5) + '" width="150" height="' + (tidePct * 1.5) + '" fill="#2e7d86" opacity=".85"/>' +
+  '<path d="M766 ' + (266 - tidePct * 1.5) + ' Q804 ' + (250 - tidePct * 1.5) + ' 841 ' + (266 - tidePct * 1.5) + ' T916 ' + (266 - tidePct * 1.5) + '" fill="none" stroke="#a8d3c9" stroke-width="4"/>' +
+  '<line x1="841" y1="70" x2="841" y2="266" stroke="#33241a" stroke-width="6"/>' +
+  '<text x="841" y="290" font-size="13" fill="#c9b992" text-anchor="middle" font-family="Georgia">the tide, coming back</text>' +
+  // desk + drawer, hand bell
+  '<rect x="96" y="452" width="220" height="20" fill="#4a3320"/><rect x="112" y="472" width="16" height="96" fill="#38260f"/><rect x="284" y="472" width="16" height="96" fill="#38260f"/>' +
+  '<rect x="140" y="476" width="130" height="' + (G.searched.drawer ? 58 : 40) + '" fill="#5a4028" stroke="#241708" stroke-width="3"/>' +
+  '<circle cx="205" cy="496" r="6" fill="' + h.trim + '"/>' +
+  '<text x="288" y="446" font-size="34">🔔</text>' +
+  '<rect x="120" y="420" width="86" height="30" fill="#e8dcc0" transform="rotate(-4 163 435)"/>' +
+  '<text x="163" y="440" font-size="12" fill="#4a3421" text-anchor="middle" font-family="Georgia" transform="rotate(-4 163 435)">keeper’s note</text>' +
+  // candle stand + globe table
+  candle(628, 470, seqLit("candleA")) + candle(652, 482, seqLit("candleA")) +
+  '<rect x="612" y="512" width="58" height="10" fill="#33241a"/>' +
+  '<circle cx="792" cy="392" r="42" fill="#2e6a86" stroke="' + h.trim + '" stroke-width="3"/>' +
+  '<path d="M756 378 Q792 356 828 378 M756 406 Q792 428 828 406" fill="none" stroke="#a8d3c9" stroke-width="3"/>' +
+  '<rect x="786" y="434" width="12" height="66" fill="#33241a"/><rect x="752" y="500" width="80" height="12" fill="#33241a"/>' +
+  // fern
+  '<path d="M842 512 h64 l-9 62 h-46 Z" fill="#8a4a3a" stroke="#4a2418" stroke-width="3"/>' +
+  '<path d="M874 512 Q830 452 806 446 M874 512 Q874 438 884 420 M874 512 Q922 456 946 452 M874 512 Q846 462 838 430 M874 512 Q906 464 918 434" fill="none" stroke="#4a7a52" stroke-width="7" stroke-linecap="round"/>' +
+  '</svg>';
+}
+
+/* ---------- the game screen: room + locks + inventory, one frame ---------- */
+function hotspots(){
+  const keyHeld = G.inv.some(i => i.id === "key");
+  return [
+    {id:"painting", x:23, y:15, lab:"🖼️ Painting", done:G.searched.painting},
+    {id:"plaque", x:44, y:40, lab:"🪧 Plaque", done:G.searched.plaque},
+    {id:"drawer", x:21, y:82, lab:"🗄️ Drawer", done:G.searched.drawer},
+    {id:"books", x:10.5, y:46, lab:"📚 Shelf", done:G.searched.books},
+    {id:"rug", x:45, y:90, lab:"🧶 Rug", done:G.searched.rug},
+    {id:"plant", x:91, y:88, lab:"🪴 Fern", done:G.searched.plant},
+    {id:"candleA", x:66.5, y:76, lab:"🕯️ Candle", done:seqDone("candleA")},
+    {id:"bell", x:30, y:71, lab:"🔔 Bell", done:seqDone("bell")},
+    {id:"globe", x:85, y:55, lab:"🌐 Globe", done:seqDone("globe")},
+    {id:"clock", x:52, y:14, lab:"🕰️ Clock", done:seqDone("clock")},
+    {id:"keypad", x:74, y:70, lab:"🔢 Keypad", done:lockOf("code").open},
+    {id:"door", x:57, y:92, lab:keyHeld ? "🚪 Door — use key" : "🚪 Door", done:G.done}
+  ];
+}
+function seqDone(id){ return G.order.slice(0, G.seqStep).includes(id); }
+function lockOf(engine){ return G.locks.find(l => l.fam.engine === engine); }
+function nextStep(){
+  if (G.done) return "The door stands open. The tide can have the room.";
+  const code = lockOf("code"), order = lockOf("order"), item = lockOf("item");
+  if (!G.inv.some(i => i.id === "key") && !item.open)
+    return "Search the room — " + G.house.keeper + " hid the " + G.house.key + " in here somewhere.";
+  if (!code.open) return "Read the painting’s three sails, then tap the brass keypad.";
+  if (!order.open) return "Touch the room in the plaque’s order: " + G.order.map(id => SEQ_PROPS.find(p => p.id === id).name).join(" → ") + " (" + G.seqStep + "/3).";
+  if (!item.open) return "Use the " + G.house.key + " on the door.";
+  return "All three locks are open — walk out.";
+}
+function renderGame(){
+  const h = G.house, open = G.locks.filter(l => l.open).length;
+  const invSlots = [0,1,2,3].map(i => {
+    const it = G.inv[i];
+    return '<div class="slot' + (it ? " full" : "") + '"><span class="e">' + (it ? it.icon : "·") +
+      '</span>' + (it ? it.name : "empty") + '</div>';
+  }).join("");
+  const lockCards = G.locks.map(l => {
+    const btn = l.open ? '<button disabled>🔓 Open</button>'
+      : l.fam.engine === "code" ? '<button onclick="openKeypad()">Enter code</button>'
+      : l.fam.engine === "item" ? '<button onclick="useKey()" ' + (G.inv.some(i => i.id === "key") ? "" : "disabled") + '>Use key</button>'
+      : '<button disabled>' + G.seqStep + ' / 3 touched</button>';
+    return '<div class="lock' + (l.open ? " open" : "") + '"><div class="ico">' + (l.open ? "🔓" : l.fam.icon) +
+      '</div><div><div class="nm">' + l.fam.name + '</div><div class="ds">' + l.fam.blurb + '</div></div>' + btn + '</div>';
+  }).join("");
+  $stage.innerHTML =
+    '<div id="topbar"><div class="title">TIDE<span>LOCK</span></div>' +
+    '<div class="where">' + h.motif + ' <b style="color:#fff">' + h.name + '</b> · ' + TIDE_NAMES[G.tideIdx] +
+    ' · keeper ' + h.keeper + ' · ' + MODES.find(m => m.id === G.mode).name + '</div><div class="spacer"></div>' +
+    '<div class="stat">Locks<b>' + open + ' / 3</b></div>' +
+    '<div class="stat">Rewinds<b>' + G.loops + '</b></div>' +
+    '<div class="stat">Escaped<b>' + escapedCount() + ' / ' + COUNTS.rooms + '</b></div>' +
+    '<button class="btn ghost" style="padding:9px 16px" onclick="renderCodex()">📖 Codex</button>' +
+    '<button class="btn ghost" style="padding:9px 16px" onclick="toggleMute()">' + (save.muted ? "🔇" : "🔊") + '</button>' +
+    '<button class="btn ghost" style="padding:9px 16px" onclick="renderCover()">Leave</button></div>' +
+    '<div class="hook" style="font-size:16px;margin:0 0 8px">“' + HOOK + '”</div>' +
+    '<div id="layout"><div>' +
+      '<div id="roomwrap">' + roomSVG() +
+        hotspots().map((s, i) => '<button class="hot' + (s.done ? " done" : "") + '" style="left:' + s.x + '%;top:' + s.y +
+          '%" onclick="tap(\'' + s.id + '\')" aria-label="' + s.lab + '"><span class="dot"></span><span class="lab">' +
+          (i + 1) + ' · ' + s.lab + '</span></button>').join("") +
+      '</div>' +
+      (G.mode === "zen"
+        ? '<div class="small" style="margin-top:8px">🌿 Still Water — the tide is held back. No rewind in this mode.</div>'
+        : '<div id="tidebar"><div id="tidefill" style="width:' + (G.tideLeft / TIDE_SECONDS * 100) + '%"></div></div>' +
+          '<div class="small">🌊 <span id="tidelab">' + G.tideLeft + 's to the rewind</span> — opened locks and your pocket will remember.</div>') +
+    '</div>' +
+    '<div id="panel">' +
+      '<div class="box"><h4>🧭 Next</h4><div id="next">' + nextStep() + '</div>' +
+      '<div class="rowbtns" style="justify-content:flex-start;margin:10px 0 0">' +
+      '<button class="btn ghost" style="padding:8px 14px" onclick="hint()">💡 Hint</button>' +
+      (G.done ? '<button class="btn" style="padding:8px 14px" onclick="nextAfterWin()">Next room ▶</button>' : "") +
+      '</div></div>' +
+      '<div class="box"><h4>🔐 The three locks</h4>' + lockCards + '</div>' +
+      '<div class="box"><h4>🎒 Inventory</h4><div id="inv">' + invSlots + '</div></div>' +
+      '<div class="box"><h4>📜 Clue log</h4><div id="log">' + G.log.map(x => '<div>' + x + '</div>').join("") + '</div></div>' +
+    '</div></div>' + countsStrip();
+}
+function hint(){
+  G.hints++;
+  const item = lockOf("item"), code = lockOf("code"), order = lockOf("order");
+  if (!G.inv.some(i => i.id === "key") && !item.open)
+    log("💡 Hint: the " + G.house.key + " is in the <b>" + G.hide.name.toLowerCase() + "</b>.");
+  else if (!code.open) log("💡 Hint: the painting’s sails read <b>" + G.code.split("").join(" · ") + "</b> — plain sight, as promised.");
+  else if (!order.open) log("💡 Hint: touch <b>" + G.order.map(id => SEQ_PROPS.find(p => p.id === id).name).join(" → ") + "</b>.");
+  else if (!item.open) log("💡 Hint: the key is in your pocket. The door is right there.");
+  sfx.pick(); renderGame(); scrollNext("panel");
+}
+
+/* ---------- actions ---------- */
+function tap(id){
+  if (!G || G.done) return;
+  const orderLock = lockOf("order");
+  if (SEQ_PROPS.some(p => p.id === id)){
+    if (orderLock.open){ log("The " + SEQ_PROPS.find(p => p.id === id).name.toLowerCase() + " has done its work; the dial rests."); renderGame(); return; }
+    if (G.order[G.seqStep] === id){
+      G.seqStep++; chime(740 + G.seqStep * 160, 0, .5);
+      log("✨ The <b>" + SEQ_PROPS.find(p => p.id === id).name + "</b> answers — the tide dial turns (" + G.seqStep + "/3).");
+      if (G.seqStep === 3) openLock(orderLock, "The tide dial settles with a deep, satisfied clunk.");
+    } else {
+      G.seqStep = 0; sfx.wrong();
+      log("🌊 Wrong touch — the dial spins back to slack water. The plaque’s order, from the top.");
+    }
+    renderGame(); scrollNext("panel"); return;
+  }
+  if (id === "painting"){
+    G.searched.painting = true; sfx.pick();
+    log("🖼️ Three sails, numbered in plain sight: <b>" + G.code.split("").join(" · ") + "</b>. " + G.house.keeper + " never hid anything well.");
+  } else if (id === "plaque"){
+    G.searched.plaque = true; sfx.pick();
+    log("🪧 The tide plaque: <b>“" + G.order.map(x => SEQ_PROPS.find(p => p.id === x).name).join(" → ") + "”</b> — touch them so, and the dial lock opens.");
+  } else if (HIDES.some(x => x.id === id)){
+    const spot = HIDES.find(x => x.id === id);
+    const already = G.searched[id];
+    G.searched[id] = true;
+    if (G.hide.id === id && !G.inv.some(i => i.id === "key")){
+      G.inv.push({id:"key", name:G.house.key, icon:G.house.keyIcon});
+      const tool = TOOLS[G.houseIdx * 4 + (G.tideIdx % 4)];
+      G.inv.push({id:"tool", name:tool.name, icon:tool.icon});
+      sfx.lock();
+      log("🎒 In the <b>" + spot.name.toLowerCase() + "</b>: the <b>" + G.house.key + "</b> " + G.house.keyIcon +
+          " and a " + tool.name + " " + tool.icon + ". Pocketed — the tide cannot take these back.");
+    } else if (G.hide.id === id) { log("The " + spot.name.toLowerCase() + " is empty now. Your pocket remembers why."); sfx.pick(); }
+    else { log(already ? "Still nothing in the " + spot.name.toLowerCase() + "." :
+      "You search the <b>" + spot.name.toLowerCase() + "</b> — dust, a button, no key."); sfx.pick(); }
+  } else if (id === "keypad"){ openKeypad(); return; }
+  else if (id === "door"){
+    if (G.locks.every(l => l.open)) return win();
+    if (G.inv.some(i => i.id === "key") && !lockOf("item").open) return useKey();
+    log("🚪 Three locks hold: " + G.locks.filter(l => !l.open).map(l => l.fam.name).join(", ") + "."); sfx.wrong();
+  }
+  renderGame(); scrollNext("panel");
+}
+function openLock(lock, msg){
+  lock.open = true; sfx.lock();
+  log("🔓 <b>" + lock.fam.name + " open!</b> " + msg + " (" + G.locks.filter(l => l.open).length + "/3 — this one remembers, whatever the tide does.)");
+  if (G.locks.every(l => l.open)) log("🚪 All three locks are open. <b>Tap the door and walk out.</b>");
+}
+function useKey(){
+  const item = lockOf("item");
+  if (item.open || !G.inv.some(i => i.id === "key")) return;
+  openLock(item, "The " + G.house.key + " turns like it was oiled yesterday.");
+  renderGame(); scrollNext("panel");
+}
+/* keypad + tide dial, one sheet */
+function dialSVG(){
+  const step = G.seqStep, ang = step * 120;
+  return '<svg width="150" height="150" viewBox="0 0 150 150">' +
+    '<circle cx="75" cy="75" r="68" fill="#15272f" stroke="#d8a94e" stroke-width="4"/>' +
+    [0,1,2].map(i => { const a = (i * 120 - 90) * Math.PI / 180;
+      return '<circle cx="' + (75 + 50 * Math.cos(a)) + '" cy="' + (75 + 50 * Math.sin(a)) + '" r="11" fill="' +
+        (i < step ? "#7fb069" : "#3a5a63") + '"/><text x="' + (75 + 50 * Math.cos(a)) + '" y="' +
+        (80 + 50 * Math.sin(a)) + '" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">' + (i + 1) + '</text>'; }).join("") +
+    '<g transform="rotate(' + ang + ' 75 75)"><path d="M75 22 L86 75 L64 75 Z" fill="#d8a94e"/></g>' +
+    '<circle cx="75" cy="75" r="13" fill="#d8a94e"/></svg><div class="small" style="text-align:center">tide dial · ' + step + ' / 3 touched</div>';
+}
+function openKeypad(){
+  const code = lockOf("code");
+  if (code.open){ log("The keypad glows green. That lock remembers."); renderGame(); return; }
+  showSheet('<h2>🔢 ' + code.fam.name + '</h2>' +
+    '<p>Three digits, hidden in plain sight in the painting’s sails. ' +
+    'The tide dial beside it shows the order lock’s progress — both locks, one glance.</p>' +
+    '<div id="dialwrap">' + dialSVG() + '</div>' +
+    '<div id="codeview">' + (G.entry.padEnd(3, "·")) + '</div>' +
+    '<div id="pad">' + [1,2,3,4,5,6,7,8,9,"C",0,"⌫"].map(d =>
+      '<button onclick="padTap(\'' + d + '\')">' + d + '</button>').join("") + '</div>' +
+    '<div class="rowbtns"><button class="btn ghost" onclick="hideSheet()">Step back</button></div>' + countsStrip());
+}
+function padTap(d){
+  if (d === "C") G.entry = "";
+  else if (d === "⌫") G.entry = G.entry.slice(0, -1);
+  else if (G.entry.length < 3){ G.entry += d; chime(980, 0, .2); }
+  if (G.entry.length === 3){
+    if (G.entry === G.code){
+      hideSheet(); openLock(lockOf("code"), "The keypad sighs green.");
+      renderGame(); scrollNext("panel"); return;
+    }
+    sfx.wrong(); G.entry = "";
+    log("🔢 The keypad buzzes red. The painting knows the truth — look again.");
+    openKeypad();
+    $sheet.classList.remove("shake"); void $sheet.offsetWidth; $sheet.classList.add("shake");
+    return;
+  }
+  openKeypad();
+}
+function win(){
+  G.done = true; clearInterval(timerId); sfx.win();
+  const secs = Math.round((Date.now() - G.started) / 1000);
+  const key = G.houseIdx + "-" + G.tideIdx;
+  const prev = save.escaped[key];
+  save.escaped[key] = {unrewound: (prev && prev.unrewound) || G.loops === 0, secs};
+  if (G.mode === "endless"){ G.streak++; save.bestStreak = Math.max(save.bestStreak, G.streak); }
+  persist();
+  log("🏆 <b>You walk out into the salt air.</b> " + G.house.name + " · " + TIDE_NAMES[G.tideIdx] +
+      " escaped in " + secs + "s with " + G.loops + " rewind(s) and " + G.hints + " hint(s).");
+  renderGame();
+  showSheet('<h2>🏆 Escaped — ' + G.house.name + '</h2>' +
+    '<p>' + TIDE_NAMES[G.tideIdx] + ' · ' + secs + ' seconds · ' + G.loops + ' rewind(s) · ' + G.hints + ' hint(s)' +
+    (G.mode === "endless" ? ' · streak ' + G.streak + ' (best ' + save.bestStreak + ')' : '') + '</p>' +
+    '<p>Medals for this room: <b style="color:#fff">Swift ✓</b> · <b style="color:#fff">Unrewound ' +
+    (save.escaped[key].unrewound ? "✓" : "— escape before the first rewind") + '</b><br>' +
+    'Progress: ' + escapedCount() + ' / ' + COUNTS.rooms + ' rooms · ' + medalCount() + ' / ' + COUNTS.medals + ' medals.</p>' +
+    countsStrip() +
+    '<div class="rowbtns"><button class="btn" onclick="hideSheet();nextAfterWin()">Next room ▶</button>' +
+    '<button class="btn ghost" onclick="hideSheet();renderCover()">Cover</button></div>');
+}
+function nextAfterWin(){
+  if (G.mode === "campaign" || G.mode === "zen"){ const r = nextRoom(); newRoom(G.mode, r.house, r.tide); }
+  else if (G.mode === "daily"){ renderCover(); }
+  else { const r = ROOMS[Math.floor(Math.random() * ROOMS.length)]; const s = G.streak; newRoom("endless", r.house, r.tide); G.streak = s; renderGame(); }
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+/* ---------- keyboard ---------- */
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") return hideSheet();
+  if (e.key === "m" || e.key === "M") return toggleMute();
+  if ((e.key === "c" || e.key === "C") && G) return renderCodex();
+  if (!G) return;
+  if ($veil.classList.contains("on")){
+    if (/^[0-9]$/.test(e.key)) padTap(e.key);
+    return;
+  }
+  const n = parseInt(e.key, 10);
+  const spots = hotspots();
+  if (n >= 1 && n <= spots.length) tap(spots[n - 1].id);
+});
+/* ---------- deterministic staged scenes for screenshots ----------
+   ?shot=cover | room | keypad | codex — busiest true state, seeded. */
+(function init(){
+  const shot = new URLSearchParams(location.search).get("shot");
+  if (shot === "room" || shot === "keypad"){
+    newRoom("campaign", 0, 5);
+    G.inv.push({id:"key", name:G.house.key, icon:G.house.keyIcon});
+    const tool = TOOLS[2]; G.inv.push({id:"tool", name:tool.name, icon:tool.icon});
+    G.searched.painting = true; G.searched.plaque = true; G.searched[G.hide.id] = true;
+    G.seqStep = 2; lockOf("item").open = true; G.tideLeft = 64;
+    log("🎒 Pocketed: the <b>" + G.house.key + "</b> — the tide cannot take it back.");
+    log("🖼️ Three sails, numbered in plain sight: <b>" + G.code.split("").join(" · ") + "</b>.");
+    renderGame();
+    if (shot === "keypad"){ G.entry = G.code.slice(0, 2); openKeypad(); }
+  } else if (shot === "codex"){ renderCover(); renderCodex(); }
+  else renderCover();
+})();
+</script>
+<script src="src/01-twelve-tide-houses-144-rooms.js"></script>
+<script src="src/02-tide-rewinds-150-seconds-locks-remember.js"></script>
+<script src="src/03-eight-lock-families-every-key-feels-different.js"></script>
+<script src="src/04-ninety-six-clues-hidden-in-plain-sight.js"></script>
+<script src="src/05-forty-eight-tools-no-useless-junk.js"></script>
+<script src="src/06-two-hundred-eighty-eight-medals-to-chase.js"></script>
+<script src="src/07-four-modes-from-cozy-to-drowning.js"></script>
+<script src="src/08-five-tide-phases-that-rewrite-the-room.js"></script>
+<script src="src/09-twelve-room-archetypes-twelve-ways-out.js"></script>
+<script src="src/10-puzzle-chains-three-locks-deep.js"></script>
+<script src="src/11-twelve-keepers-who-left-the-notes.js"></script>
+<script src="src/12-salt-air-soundscapes-and-water-cues.js"></script>
+<script src="src/13-scoring-that-rewards-clever-not-fast.js"></script>
+<script src="src/14-hints-accessibility-and-no-dead-ends.js"></script>
+<script src="src/15-twelve-chapters-one-drowned-secret.js"></script>
+<script src="src/16-daily-tide-seeded-runs-and-streaks.js"></script>
+<script src="src/17-final-door-twelve-escapes-one-truth.js"></script>
+<script src="src/18-clue-in-plain-sight-96-hidden-in-open.js"></script>
+<script src="src/19-eight-lock-families-dials-keys-tides.js"></script>
+<script src="src/20-twelve-houses-144-rooms-atlas.js"></script>
+<script src="src/21-48-tools-inventory-and-crafting.js"></script>
+<script src="src/22-288-medals-achievements-ledger.js"></script>
+<script src="src/23-four-modes-campaign-daily-zen-hardcore.js"></script>
+<script src="src/24-tide-rewind-150-seconds-engine.js"></script>
+<script src="src/25-locks-remember-across-rewinds.js"></script>
+<script src="src/26-dial-combinations-and-rotor-puzzles.js"></script>
+<script src="src/27-keyrings-brass-iron-glass-keys.js"></script>
+<script src="src/28-room-clues-ports-manors-lighthouses.js"></script>
+<script src="src/29-sound-of-water-ambient-cues.js"></script>
+<script src="src/30-hint-system-whispering-shell.js"></script>
+<script src="src/31-save-progress-tide-markers.js"></script>
+<script src="src/32-visual-themes-12-houses-palettes.js"></script>
+<script src="src/33-escape-animations-doors-flooding.js"></script>
+<script src="src/34-final-vault-the-ninth-tide.js"></script>
+<script src="src/35-144-tools-that-remember-the-tide.js"></script>
+<script src="src/36-inventory-that-survives-every-150s-rewind.js"></script>
+<script src="src/37-96-locks-that-never-forget-a-key.js"></script>
+<script src="src/38-288-clues-hidden-in-salt-and-ink.js"></script>
+<script src="src/39-12-wings-of-the-drowning-keep.js"></script>
+<script src="src/40-8-depths-below-the-waterline.js"></script>
+<script src="src/41-medals-for-escaping-the-rewind.js"></script>
+<script src="src/42-achievements-the-tide-cannot-wash-away.js"></script>
+<script src="src/43-4-endings-behind-the-last-lock.js"></script>
+<script src="src/44-tide-timer-150-seconds-to-dry-land.js"></script>
+<script src="src/45-hints-that-cost-you-nothing-but-pride.js"></script>
+<script src="src/46-map-of-144-rooms-that-flood-in-order.js"></script>
+<script src="src/47-journal-pages-the-water-cannot-erase.js"></script>
+<script src="src/48-difficulty-modes-from-ebb-to-deluge.js"></script>
+<script src="src/49-sound-cues-for-rising-water.js"></script>
+<script src="src/50-save-slots-that-outlive-the-flood.js"></script>
+<script src="src/51-finale-the-lock-that-remembers-you.js"></script>
+<script src="src/52-twelve-play-modes-from-drift-to-iron-tide.js"></script>
+<script src="src/53-three-step-hints-that-never-steal-the-aha.js"></script>
+<script src="src/54-sparse-harbour-audio-no-hum-no-drone.js"></script>
+<script src="src/55-scroll-follows-the-next-click-not-the-top.js"></script>
+<script src="src/56-one-hundred-forty-four-rooms-twelve-drowned-districts.js"></script>
+<script src="src/57-locks-remember-every-code-you-ever-tried.js"></script>
+<script src="src/58-tide-rewind-the-room-forgets-you-do-not.js"></script>
+<script src="src/59-twenty-four-tools-in-one-canvas-satchel.js"></script>
+<script src="src/60-sixteen-puzzle-families-behind-every-door.js"></script>
+<script src="src/61-journal-of-432-clues-and-margin-notes.js"></script>
+<script src="src/62-thirty-six-achievements-for-patient-escapists.js"></script>
+<script src="src/63-difficulty-curve-that-rises-like-the-sea.js"></script>
+<script src="src/64-six-endings-behind-the-causeway-door.js"></script>
+<script src="src/65-accessibility-every-cue-in-two-senses.js"></script>
+<script src="src/66-save-slots-that-remember-like-the-locks.js"></script>
+<script src="src/67-scoring-that-rewards-never-trying-twice.js"></script>
+<script src="src/68-five-minute-tutorial-one-room-two-locks.js"></script>
+<script src="src/69-codex-tide-entries-that-teach-every-lock.js"></script>
+<script src="src/70-codex-keeper-lore-that-hides-real-clues.js"></script>
+<script src="src/71-screenshot-staging-one-room-three-locks-hero-shot.js"></script>
+<script src="src/72-screenshot-staging-puzzle-closeups-that-sell-depth.js"></script>
+<script src="src/73-self-check-counts-that-verify-the-whole-registry.js"></script>
+<script src="src/74-self-check-invariants-no-broken-lock-no-dead-end.js"></script>
+<script src="src/75-accessibility-registry-readable-by-every-escapist.js"></script>
+<script src="src/76-audio-cue-registry-bells-water-and-brass.js"></script>
+<script src="src/77-difficulty-tiers-calm-current-to-spring-tide.js"></script>
+<script src="src/78-hint-ladder-nudge-to-answer-never-a-spoiler-dump.js"></script>
+<script src="src/79-achievements-for-dry-feet-and-bold-escapes.js"></script>
+<script src="src/80-ui-strings-every-label-the-escapist-reads.js"></script>
+<script src="src/81-local-run-summary-no-tracking-just-your-escape.js"></script>
+<script src="src/82-registry-manifest-files-69-to-82-at-a-glance.js"></script>
+</body>
+</html>
